@@ -18,8 +18,7 @@ venv/
 .venv/
 env/
 
-# Database - DO NOT ignore, we want to deploy with data
-# (Wait, actually we MUST ignore it to prevent resetting data on deploy)
+# Local database and generated records
 *.db
 *.sqlite
 # IDE
@@ -37,3 +36,7 @@ Thumbs.db
 *.ico
 lms_database.db
 *.db
+*.db-wal
+*.db-shm
+/*.xlsx
+/src/lms/static/certificates/*

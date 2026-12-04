@@ -1,4 +1,5 @@
 import os
+import secrets
 import uvicorn
 from fastapi.staticfiles import StaticFiles
 from datetime import datetime, timedelta
@@ -23,109 +24,96 @@ def seed_initial_database():
         if not any_user:
             print("Seeding initial sample LMS database...")
             
+            demo_admin_password = os.environ.get("CODEGUARD_DEMO_PASSWORD") or secrets.token_urlsafe(24)
             # Users
             admin = User(
                 id="ADMIN-01",
-                name="مدير النظام",
-                email="admin@codeguard.edu",
+                name="Demo Administrator",
+                email="admin@example.org",
                 role=RoleEnum.ADMIN,
-                password_hash=hash_password("ADMIN-01"),
+                password_hash=hash_password(demo_admin_password),
                 must_change_password=True
             )
             instructor = User(
                 id="INST-01",
-                name="دكتور المهندس يوسف",
-                email="instructor@codeguard.edu",
+                name="Demo Instructor",
+                email="instructor@example.org",
                 role=RoleEnum.INSTRUCTOR,
-                password_hash=hash_password("INST-01"),
+                password_hash=hash_password(secrets.token_urlsafe(24)),
                 must_change_password=True
             )
             sup1 = User(
                 id="SUP-01",
-                name="المساعد طارق سعيد",
-                email="tarek@codeguard.edu",
+                name="Demo Support One",
+                email="sup1@example.org",
                 role=RoleEnum.SUPPORTER,
-                password_hash=hash_password("SUP-01"),
+                password_hash=hash_password(secrets.token_urlsafe(24)),
                 must_change_password=True
             )
             sup2 = User(
                 id="SUP-02",
-                name="المساعدة ياسمين عادل",
-                email="yasmine@codeguard.edu",
+                name="Demo Support Two",
+                email="sup2@example.org",
                 role=RoleEnum.SUPPORTER,
-                password_hash=hash_password("SUP-02"),
+                password_hash=hash_password(secrets.token_urlsafe(24)),
                 must_change_password=True
             )
             hr1 = User(
                 id="HR-01",
-                name="مريم",
-                email="hr@codeguard.edu",
-                phone="01012345678",
+                name="Demo Coordinator",
+                email="hr1@example.org",
+
                 role=RoleEnum.HR,
-                password_hash=hash_password("HR-01"),
+                password_hash=hash_password(secrets.token_urlsafe(24)),
                 must_change_password=True
             )
             media1 = User(
                 id="MEDIA-01",
-                name="أحمد عادل",
-                email="media@codeguard.edu",
-                phone="01187654321",
+                name="Demo Media",
+                email="media1@example.org",
+
                 role=RoleEnum.MEDIA,
-                password_hash=hash_password("MEDIA-01"),
+                password_hash=hash_password(secrets.token_urlsafe(24)),
                 must_change_password=True
             )
             stu1 = User(
-                id="2024001",
-                name="أحمد محمود علي",
-                email="ahmed@student.edu",
-                phone="01200000001",
+                id="900001",
+                name="Demo Student One",
+                email="stu1@example.org",
+
                 role=RoleEnum.STUDENT,
-                password_hash=hash_password("2024001"),
+                password_hash=hash_password(secrets.token_urlsafe(24)),
                 must_change_password=True,
                 assigned_supporter_id="SUP-01",
                 assigned_hr_id="HR-01"
             )
             stu2 = User(
-                id="2024002",
-                name="سارة محمد خليل",
-                email="sara@student.edu",
-                phone="01200000002",
+                id="900002",
+                name="Demo Student Two",
+                email="stu2@example.org",
+
                 role=RoleEnum.STUDENT,
-                password_hash=hash_password("2024002"),
+                password_hash=hash_password(secrets.token_urlsafe(24)),
                 must_change_password=True,
                 assigned_supporter_id="SUP-01",
                 assigned_hr_id="HR-01"
             )
             stu3 = User(
-                id="2024003",
-                name="عمر حسن إبراهيم",
-                email="omar@student.edu",
-                phone="01200000003",
+                id="900003",
+                name="Demo Student Three",
+                email="stu3@example.org",
+
                 role=RoleEnum.STUDENT,
-                password_hash=hash_password("2024003"),
+                password_hash=hash_password(secrets.token_urlsafe(24)),
                 must_change_password=True,
                 assigned_supporter_id="SUP-02",
                 assigned_hr_id="HR-01"
             )
 
-            # Insert users if they don't exist
-            for u in [admin, instructor, sup1, sup2, hr1, media1, stu1, stu2, stu3]:
-                if not db.query(User).filter(User.id == u.id).first():
-                    db.add(u)
-            db.commit()
-
-            # Seed sample team
-            from src.lms.models import Team
-            if db.query(Team).count() == 0:
-                sample_team = Team(name="فريق الابتكار (Team Alpha)", hr_id="HR-01")
-                db.add(sample_team)
-                db.commit()
-                # Assign students 1 and 2 to sample team
-                s1 = db.query(User).filter(User.id == "2024001").first()
-                s2 = db.query(User).filter(User.id == "2024002").first()
-                if s1: s1.team_id = sample_team.id
-                if s2: s2.team_id = sample_team.id
-                db.commit()
+            db.add_all([admin, instructor, sup1, sup2, hr1, media1])
+            db.flush()
+            db.add_all([stu1, stu2, stu3])
+            db.flush()
 
             # Tasks
             if db.query(Task).count() == 0:
@@ -145,7 +133,6 @@ def seed_initial_database():
                     max_score=100.0
                 )
                 db.add_all([task1, task2])
-                db.commit()
 
             # Sessions
             if db.query(SessionSchedule).count() == 0:
@@ -158,8 +145,11 @@ def seed_initial_database():
                     location_or_link="قاعة 104 - مبنى الحواسيب"
                 )
                 db.add(sess1)
-                db.commit()
 
+            db.commit()
+
+            if not os.environ.get("CODEGUARD_DEMO_PASSWORD"):
+                print(f"Local demo login: {admin.id} / {demo_admin_password}")
             print("[OK] LMS Initial Database Seeded Successfully!")
     finally:
         db.close()

@@ -475,7 +475,7 @@ let currentToken = localStorage.getItem('lms_token') || '';
             }
 
             const loginId = document.getElementById('login-id');
-            if (loginId) loginId.placeholder = lang === 'ar' ? 'مثال: 2024001 أو 2023170570' : 'e.g., 2024001 or 2023170570';
+            if (loginId) loginId.placeholder = lang === 'ar' ? 'مثال: 900001 أو 900001' : 'e.g., 900001 or 900001';
 
             const loginPass = document.getElementById('login-password');
             if (loginPass) loginPass.placeholder = lang === 'ar' ? 'كلمة المرور الافتراضية هي الـ ID نفسه' : 'Default password is your User ID';
@@ -484,7 +484,7 @@ let currentToken = localStorage.getItem('lms_token') || '';
             if (regName) regName.placeholder = lang === 'ar' ? 'مثال: أحمد محمد علي' : 'e.g., Ahmed Mohamed Ali';
 
             const regSeat = document.getElementById('reg-seat');
-            if (regSeat) regSeat.placeholder = lang === 'ar' ? 'مثال: 20251700588' : 'e.g., 20251700588';
+            if (regSeat) regSeat.placeholder = lang === 'ar' ? 'مثال: 900001' : 'e.g., 900001';
 
             const regPass = document.getElementById('reg-password');
             if (regPass) regPass.placeholder = lang === 'ar' ? 'اختر كلمة مرور حسابك (4 خانات على الأقل)' : 'Choose account password (min 4 chars)';
@@ -2338,7 +2338,7 @@ let currentToken = localStorage.getItem('lms_token') || '';
                     tbodyEl.innerHTML = users.map(u => `
                         <tr>
                             <td><strong>${u.id}</strong> ${u.seat_number && u.seat_number !== u.id ? `<br><small style="color:var(--accent-cyan);">${currentLang === 'ar' ? 'جلوس' : 'Seat'}: ${u.seat_number}</small>` : ''}</td>
-                            <td>${u.name} ${u.id === '2023170570' ? '<span class="badge badge-admin">Master Admin 👑</span>' : ''}</td>
+                            <td>${u.name} ${u.is_master_admin ? '<span class="badge badge-admin">Master Admin 👑</span>' : ''}</td>
                             <td><strong style="color:#fbbf24;">${u.phone || (currentLang === 'ar' ? 'غير مسجل' : 'Not Set')}</strong></td>
                             <td><small style="color:#38bdf8;">${u.official_email || u.email || '---'}</small></td>
                             <td>${u.academic_level || '---'} ${u.program ? `(${u.program})` : ''}</td>

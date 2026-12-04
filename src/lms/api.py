@@ -987,6 +987,7 @@ def get_all_users(user: User = Depends(require_role([RoleEnum.ADMIN])), db: Sess
             "program": u.program or "",
             "bio": u.bio or "",
             "bonus_points": round(u.bonus_points or 0.0, 1),
+            "is_master_admin": is_master_admin(u),
             "role": ", ".join(u_roles),
             "roles": u_roles,
             "must_change_password": u.must_change_password,
@@ -1001,7 +1002,7 @@ def get_all_users(user: User = Depends(require_role([RoleEnum.ADMIN])), db: Sess
 def is_master_admin(u: User) -> bool:
     if not u:
         return False
-    return u.id == "2023170570"
+    return "admin" in get_user_roles(u) and u.id == os.environ.get("CODEGUARD_MASTER_ADMIN_ID", "ADMIN-01")
 
 @app.get("/api/admin/system-stats")
 def get_system_stats(user: User = Depends(require_role([RoleEnum.ADMIN])), db: Session = Depends(get_db)):
@@ -1237,7 +1238,7 @@ def delete_all_users(confirm_password: Optional[str] = Header(None, alias="X-Con
     count = db.query(User).filter(
         User.id != user.id,
         ~User.name.like("%مروان صبحي%"),
-        User.id != "2023170570"
+        User.id != os.environ.get("CODEGUARD_MASTER_ADMIN_ID", "ADMIN-01")
     ).delete(synchronize_session=False)
     db.commit()
     return {"success": True, "message": f"تم تفريغ النظام ومسح {count} حساب تجريبي مع الحفاظ التام على حساب الماستر (مروان صبحي)."}

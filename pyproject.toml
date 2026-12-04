@@ -2,7 +2,7 @@
 name = "codeguard"
 version = "0.1.0"
 description = "Enterprise Source Code Plagiarism Detection System"
-authors = [{ name = "Yousef", email = "yousefd4704@gmail.com" }]
+authors = [{ name = "Yousef" }]
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
