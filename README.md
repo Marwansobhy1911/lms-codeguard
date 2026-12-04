@@ -1,6 +1,15 @@
 # CodeGuard
 
-CodeGuard gives instructors two ways to review programming assignments. The desktop app compares source files for similarity. The web app tracks submissions alongside attendance, teams and grades so an instructor can follow up on a flagged pair in context.
+CodeGuard is a learning management platform for programming courses. It brings the assignment, submitted code, reviewer feedback and final grade into one workflow. Instructors can also compare submissions for shared code while reviewing a task.
+
+## From assignment to grade
+
+1. An instructor publishes a task with a deadline and a maximum score.
+2. A student submits code and can return to the task to see its status.
+3. A reviewer reads the submission, assigns a score and leaves feedback. The student can see the score, comments and who graded the work. A missed deadline with no submission shows a zero.
+4. Course staff can track grading progress and export grades to Excel alongside attendance and project scores.
+
+The repository also includes a Qt desktop app for comparing source files side by side.
 
 ## Try the web app
 
